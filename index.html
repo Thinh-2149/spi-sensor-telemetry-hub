@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPI Sensor Telemetry Hub</title>
+<style>:root{font:16px/1.5 "Segoe UI",system-ui,sans-serif;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}a{color:inherit}button,select{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1670bf;outline-offset:3px}button:disabled{cursor:default;opacity:.54}
+.lab{color-scheme:light;--accent:#17613e;--ink:#17291f;--hint:#4b6355;--surface:#fbfcf8;--soft:#eef4ed;--edge:#c6d5c8;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-top:4px solid var(--accent);min-width:0;padding:clamp(14px,2.5vw,28px);box-shadow:0 8px 28px #1b382111}
+.lab.theme-jade{--accent:#166847;--surface:#fbfdf7;--soft:#eaf4e9;--edge:#bfd3c4}.lab.theme-blue{--accent:#244f99;--surface:#f9fbff;--soft:#e8effb;--edge:#bac9e2;--ink:#18243c;--hint:#42506a}.lab.theme-violet{--accent:#64419a;--surface:#fbf9ff;--soft:#f0eafd;--edge:#d1c2e7;--ink:#2b2141;--hint:#554768}.lab.theme-amber{--accent:#805009;--surface:#fffdf7;--soft:#f8eed8;--edge:#dcc9a3;--ink:#352819;--hint:#61523d}.lab.theme-aqua{--accent:#126273;--surface:#f5fcfd;--soft:#dceff2;--edge:#b5d6da;--ink:#193941;--hint:#3e5d62}.lab.theme-coral{--accent:#9a4233;--surface:#fffaf7;--soft:#f7e9e2;--edge:#e0c4bc;--ink:#402521;--hint:#654b45}.lab.theme-night{color-scheme:dark;--accent:#acebb3;--surface:#172825;--soft:#223a35;--edge:#45665a;--ink:#eff8ec;--hint:#c1d9cc}.lab.theme-night button.primary{color:#10271d}.lab.theme-night :focus-visible{outline-color:#ffe295}
+.presets,.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.presets{padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--edge);align-items:center}.presets>span{width:100%;color:var(--hint);font-size:.86rem;font-weight:700}.controls label{display:grid;gap:4px;font-size:.86rem;line-height:1.2;color:var(--hint);font-weight:650;min-width:0}.controls label:has(input[type=range]){flex:1 1 180px}.controls input[type=range]{width:100%;accent-color:var(--accent);padding:0}.controls label:has(input[type=range])+label{flex:1 1 138px}.controls select{max-width:100%}button,select,input[type=number]{min-height:39px;border-radius:5px;border:1px solid var(--edge);color:var(--ink);background:var(--surface);padding:7px 10px}input[type=number]{width:100%;min-width:55px;max-width:106px;font-family:var(--mono)}button{font-size:.88rem;line-height:1.24;font-weight:620}button:hover:not(:disabled),button[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover:not(:disabled){filter:brightness(.87);background:var(--accent)}button.quiet{background:transparent;flex:none}.presets button{background:var(--soft)}
+.panel{padding:13px;min-width:0;border:1px solid var(--edge);border-radius:7px;background:var(--soft)}.panel h2{font-size:.94rem;line-height:1.2;margin:0 0 10px;text-transform:uppercase;letter-spacing:.028em;color:var(--accent)}.panel p,.hint{margin:9px 0 0}.hint,.muted{color:var(--hint);font-size:.86rem}.grid2,.grid3,.metrics,.pile{display:grid;gap:10px;min-width:0}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3,.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metrics{margin-top:10px}.stat{min-width:0;background:var(--soft);border-left:3px solid var(--accent);padding:8px 10px;display:grid;align-content:start;gap:3px}.stat span,.stat small{color:var(--hint);font-size:.8rem;line-height:1.3}.stat strong{font:700 clamp(.95rem,2vw,1.35rem)/1.2 var(--mono);overflow-wrap:anywhere}.status{display:inline-block;color:var(--accent);background:var(--soft);padding:3px 7px;border:1px solid var(--edge);border-radius:4px;font:700 .8rem/1.25 var(--mono)}.status.good{color:#116124;background:#e5f9e4;border-color:#90bd94}.status.warn{color:#6c440b;background:#fff0c5;border-color:#d9bc80}.status.bad{color:#9a3023;background:#ffebe6;border-color:#dba49a}.mono,code{font-family:var(--mono)}
+.table-wrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.88rem}td,th{padding:6px 7px;border-bottom:1px solid var(--edge)}th{color:var(--hint);font-size:.8rem}td input[type=number]{min-height:36px;padding:4px 6px}.memory-grid,.address-grid,.bit-grid{display:grid;gap:5px}.memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.memory-grid button,.address-grid button,.bit-grid button{font:700 .82rem var(--mono);padding:5px 2px}.memory-grid button span{display:block;color:var(--hint);font-size:.72rem}.bit-grid{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:8px}.bit-grid button small{display:block;font:normal .7rem var(--mono);color:var(--hint)}.bit-grid .fault{background:#c8493766;border-color:#e08373}.ecc-layout{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.timeline{position:relative;height:89px;margin:13px 3px 12px;border-bottom:2px solid var(--edge);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--edge) calc(10% - 1px) 10%)}.timeline i{position:absolute;bottom:0;height:100%;border-left:2px solid var(--accent)}.timeline i[data-type=event]{height:76%;border-left:2px dashed #966446}.timeline i[data-type=compare]{height:55%;border-left:2px dotted #418459}.timeline i span{position:absolute;top:0;left:0;transform:translateX(-50%);background:var(--surface);border:1px solid var(--edge);border-radius:3px;padding:2px 4px;font:.75rem var(--mono);white-space:nowrap}.timeline i:first-child span{transform:translateX(-7%)}.timeline i:last-child span{transform:translateX(-95%)}.log{margin:8px 0 0;padding-left:21px;color:var(--ink);font-size:.88rem}.log li{padding:3px 0}.command-list{padding:0;margin:0 0 9px;list-style:none}.command-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--edge);padding:5px;font-family:var(--mono);font-size:.86rem}.command-list button{min-height:32px}
+.packet{display:flex;align-items:stretch;flex-wrap:wrap;gap:5px;margin:8px 0}.packet button{flex:1 0 100px;display:grid;gap:4px;text-align:left;font-family:var(--mono)}.packet button small{font-size:.73rem;color:var(--hint)}.scope{background:#172c32;color:#caf8ee;border-radius:7px;padding:8px 10px;font-family:var(--mono);min-width:0}.scope svg{display:block;width:100%;height:auto;min-height:108px}.scope text{fill:#caf8ee;font:15px var(--mono)}.scope .signal{stroke:#aef2c8;stroke-width:2;fill:none}.scope .guide{stroke:#607a7a;stroke-width:1;stroke-dasharray:3 4}.lane{padding:12px;border-left:4px solid var(--accent);background:var(--soft)}.lane h3{margin:0 0 8px;font-size:1rem}.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:9px 0}.slots span{border:1px dashed var(--edge);min-height:35px;display:grid;place-items:center;font:.78rem var(--mono)}.slots span.filled{background:var(--soft);border-style:solid;border-color:var(--accent);font-weight:700}.fifo-view{display:grid;gap:8px;margin:9px 0}
+.video-view{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:11px;align-items:start}.raster{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:4/3;background:#101b2a;border:3px solid var(--edge);border-radius:5px;cursor:crosshair}.tile-buttons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.tile-buttons button{min-height:29px;padding:1px;font-family:var(--mono);font-size:.75rem}.tile-buttons button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}.address-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.cache-line{display:grid;grid-template-columns:auto 1fr;gap:6px;margin:5px 0;padding:6px 8px;border:1px solid var(--edge);font:.84rem var(--mono);border-radius:3px}.cache-line.active{border:2px solid var(--accent);padding:5px 7px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.stage{padding:10px 7px;border-top:4px solid var(--accent);background:var(--soft);min-width:0}.stage span{display:block;color:var(--hint);font-size:.82rem}.stage b{display:block;margin-top:5px;font:.87rem var(--mono);overflow-wrap:anywhere}.program td{font-family:var(--mono)}.program tr.current{background:var(--soft);font-weight:700}.station{padding:10px 8px;border-top:4px solid var(--accent);background:var(--soft);text-align:center}.station b,.station span{display:block}.station span{font:.83rem/1.35 var(--mono);overflow-wrap:anywhere}.dataflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.serial{min-height:92px;margin:0;background:#0f2720;color:#bbf4cd;padding:9px 11px;white-space:pre-wrap;font:.83rem/1.5 var(--mono);border-radius:5px;overflow-wrap:anywhere}
+.lab-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:16px;border-top:1px solid var(--edge);padding-top:11px;font-size:.88rem;color:var(--hint)}
+@media(max-width:845px){.ecc-layout,.video-view{grid-template-columns:1fr}.raster{max-width:500px}}
+@media(max-width:620px){.lab{padding:11px}.panel{padding:9px}.presets{margin-bottom:10px;padding-bottom:9px}.grid2{grid-template-columns:1fr}.lab-footer{align-items:flex-start}.timeline i span{font-size:.65rem}.controls>*{max-width:100%}.address-grid{gap:3px}.address-grid button{font-size:.73rem}.scope text{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+:root {
+  color-scheme: dark;
+  --shell-base: #0b1214;
+  --shell-panel: #121d20;
+  --shell-edge: #324648;
+  --shell-text: #eef3ef;
+  --shell-dim: #b4c6c4;
+  --shell-mint: #88f2c9;
+  --shell-copper: #e8ae85;
+  background: var(--shell-base);
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse 45rem 30rem at 82% -6rem, #172d29, transparent), var(--shell-base);
+  color: var(--shell-text);
+}
+
+.preview-shell { width: min(calc(100% - 3rem), 76.5rem); margin-inline: auto; }
+.preview-topbar { background: #0b1214; border-bottom: 1px solid var(--shell-edge); }
+.preview-identity { min-height: 4.2rem; display: flex; gap: .7rem; align-items: center; justify-content: space-between; }
+.preview-brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; line-height: 1.2; }
+.preview-monogram {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  height: 2rem;
+  border: 1px solid #40735f;
+  border-radius: .45rem;
+  font: 700 1rem var(--mono);
+  background: #16302a;
+  color: var(--shell-mint);
+}
+.preview-state { color: var(--shell-dim); font: .77rem/1.4 var(--mono); text-align: right; }
+.preview-state span, .preview-kicker span { color: #849c97; padding-inline: .12em; }
+.preview-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.25rem;
+  padding: 2.75rem 0 1.75rem;
+  border-bottom: 1px solid var(--shell-edge);
+}
+.preview-hero > div { min-width: 0; }
+.preview-kicker { margin: 0; color: var(--shell-copper); font: .78rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.preview-hero h1 {
+  margin: .45rem 0 .65rem;
+  color: var(--shell-text);
+  font-size: clamp(2.35rem, 5.6vw, 4.95rem);
+  line-height: 1.02;
+  letter-spacing: -.058em;
+  overflow-wrap: anywhere;
+}
+.preview-hero h1:focus { outline: none; }
+.preview-hero h1 em { color: var(--shell-mint); font-style: normal; }
+.preview-lede { margin: 0; max-width: 61ch; color: var(--shell-dim); font-size: clamp(.96rem, 1.35vw, 1.1rem); }
+.preview-specs { list-style: none; margin: 0; padding: 0; display: flex; gap: .45rem; flex-wrap: wrap; }
+.preview-specs li {
+  border: 1px solid var(--shell-edge);
+  border-radius: .36rem;
+  background: var(--shell-base);
+  padding: .43rem .55rem;
+  color: var(--shell-text);
+  font: .76rem/1.35 var(--mono);
+}
+.page-footer { padding: .9rem 0 1.5rem; color: var(--shell-dim); font-size: .85rem; }
+
+.preview-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-top: 1rem; min-width: 0; }
+.project-picker { min-width: 0; }
+.project-picker h2 { margin: 0 0 .55rem; color: var(--shell-text); font-size: .92rem; line-height: 1.25; }
+.project-picker a { min-width: 0; text-decoration: none; line-height: 1.27; }
+.project-picker a:focus-visible { outline: 2px solid var(--shell-mint); outline-offset: 2px; z-index: 1; }
+.project-picker small { color: var(--shell-dim); font-size: .78rem; }
+
+.circuit-sockets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.circuit-sockets a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
+  min-height: 4.75rem;
+  padding: .6rem;
+  border: 1px solid var(--shell-edge);
+  border-radius: .55rem;
+  background: var(--shell-panel);
+  color: var(--shell-text);
+}
+.socket-mark {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  aspect-ratio: 1;
+  border: 1px solid #526968;
+  border-radius: .32rem;
+  background: #0c171a;
+  color: #c0d6d0;
+  font: 700 .83rem var(--mono);
+}
+.socket-text { display: grid; gap: .2rem; overflow-wrap: anywhere; }
+.circuit-sockets a:hover { background: #1b2c2b; }
+.circuit-sockets a[aria-current] { border-color: #71ba9d; background: #1a3630; color: var(--shell-mint); }
+.circuit-sockets a[aria-current] .socket-mark { background: var(--shell-mint); color: #102820; border-color: var(--shell-mint); }
+
+.channel-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #395b64;
+  border-radius: .48rem;
+  background: #101b21;
+}
+.channel-switch a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: .32rem;
+  min-height: 4.6rem;
+  padding: .65rem .8rem;
+  border-bottom: .2rem solid transparent;
+  border-radius: .35rem;
+  color: #edf6f7;
+  overflow-wrap: anywhere;
+}
+.channel-switch a + a { border-left: 1px solid #395b64; }
+.channel-id { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: #b3d4dd; font: .73rem/1.25 var(--mono); }
+.channel-trace {
+  display: block;
+  flex: 0 0 1.35rem;
+  height: .6rem;
+  color: #88b6c5;
+  background: currentColor;
+  clip-path: polygon(0 65%, 24% 65%, 24% 15%, 60% 15%, 60% 65%, 100% 65%, 100% 84%, 51% 84%, 51% 34%, 33% 34%, 33% 84%, 0 84%);
+}
+.channel-switch a:hover { background: #192d36; }
+.channel-switch a[aria-current] { background: #1a3440; border-bottom-color: #8eddef; }
+.channel-switch a[aria-current] .channel-id, .channel-switch a[aria-current] .channel-trace { color: #a4e9f5; }
+
+.system-layout { grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem); align-items: start; }
+.system-layout .lab { grid-area: 1 / 1; }
+.system-picker {
+  grid-area: 1 / 2;
+  border: 1px solid var(--shell-edge);
+  border-top-color: #916e54;
+  border-radius: .55rem;
+  padding: .78rem;
+  background: #141d20;
+}
+.system-picker ul { position: relative; list-style: none; margin: 0; padding: 0; }
+.system-picker ul::before { content: ''; position: absolute; left: .56rem; top: .75rem; bottom: 1.6rem; border-left: 1px solid #856c59; }
+.system-picker li + li { margin-top: .18rem; }
+.system-picker a {
+  position: relative;
+  display: grid;
+  gap: .18rem;
+  padding: .44rem .45rem .48rem 1.5rem;
+  border-radius: .35rem;
+  color: var(--shell-text);
+}
+.system-picker small { font: .74rem/1.25 var(--mono); color: #e0c0a8; }
+.index-node {
+  position: absolute;
+  left: .34rem;
+  top: .66rem;
+  width: .47rem;
+  aspect-ratio: 1;
+  border: 1px solid #c49876;
+  border-radius: 50%;
+  background: #141d20;
+}
+.system-picker a:hover { background: #282a29; }
+.system-picker a[aria-current] { background: #373027; color: #ffead8; }
+.system-picker a[aria-current] .index-node { background: var(--shell-copper); border-color: var(--shell-copper); }
+
+@media (max-width: 880px) {
+  .preview-hero { flex-direction: column; align-items: start; gap: .75rem; }
+  .circuit-sockets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .system-layout { grid-template-columns: minmax(0, 1fr); }
+  .system-picker { grid-area: auto; }
+  .system-layout .lab { grid-area: auto; }
+}
+
+@media (max-width: 480px) {
+  .preview-shell { width: calc(100% - 1.5rem); }
+  .preview-identity { min-height: 3.5rem; }
+  .preview-brand { gap: .45rem; font-size: .94rem; }
+  .preview-state { font-size: .69rem; }
+  .preview-hero { padding: 1.5rem 0 1rem; }
+  .preview-hero h1 { font-size: clamp(2.1rem, 9vw, 2.55rem); }
+  .preview-kicker { font-size: .71rem; }
+  .circuit-sockets a { grid-template-columns: 1fr; align-content: start; gap: .3rem; padding: .55rem; }
+  .socket-mark { width: 1.72rem; font-size: .72rem; }
+  .socket-text strong, .channel-switch strong { font-size: .87rem; }
+  .channel-switch a { padding-inline: .43rem; }
+  .channel-id { font-size: .68rem; }
+}
+
+.gallery-app {
+  --shell-base: var(--demo-base);
+  --shell-panel: color-mix(in srgb, var(--demo-base) 89%, white);
+  --shell-edge: color-mix(in srgb, var(--demo-base) 68%, var(--demo-accent));
+  --shell-dim: #d3dcda;
+  --shell-mint: var(--demo-accent);
+  --shell-copper: var(--demo-accent);
+  min-height: 100vh;
+  background: radial-gradient(ellipse 52rem 32rem at 87% -3rem, var(--demo-glow), transparent), var(--demo-base);
+}
+
+.gallery-app .preview-topbar { background: var(--demo-base); }
+.gallery-app .preview-monogram {
+  color: var(--demo-accent);
+  border-color: var(--shell-edge);
+  background: var(--shell-panel);
+}
+.gallery-app .preview-kicker span { color: var(--shell-dim); }
+.gallery-app .preview-specs li { background: var(--demo-base); }
+
+.gallery-picker { margin: 1rem 0; }
+.gallery-picker h2 { margin: 0 0 .55rem; font-size: .95rem; }
+.gallery-picker ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .45rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gallery-picker li { min-width: 0; }
+.gallery-picker a {
+  display: grid;
+  grid-template-columns: .65rem minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+  height: 100%;
+  min-height: 3.4rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--shell-edge);
+  border-radius: .42rem;
+  background: var(--shell-panel);
+  color: var(--shell-text);
+  text-decoration: none;
+}
+.gallery-picker a:hover, .gallery-picker a[aria-current] {
+  background: color-mix(in srgb, var(--demo-base) 81%, var(--swatch));
+  border-color: var(--swatch);
+}
+.gallery-picker a[aria-current] .gallery-card-text strong { color: var(--swatch); }
+.gallery-picker a:focus-visible { outline: 2px solid var(--swatch); outline-offset: 2px; }
+.gallery-swatch { width: .65rem; aspect-ratio: 1; background: var(--swatch); border-radius: .16rem; }
+.gallery-card-text { display: grid; gap: .16rem; line-height: 1.22; overflow-wrap: anywhere; }
+.gallery-card-text strong { font-size: .85rem; }
+.gallery-card-text small { color: var(--shell-dim); font: .72rem/1.26 var(--mono); }
+
+.gallery-app .lab {
+  --accent: var(--demo-control);
+  --ink: var(--demo-ink);
+  --hint: var(--demo-text);
+  --surface: var(--demo-surface);
+  --soft: var(--demo-soft);
+  --edge: var(--demo-edge);
+  border-top-color: var(--demo-accent);
+  border-radius: .48rem;
+  box-shadow: 0 12px 32px #0004;
+}
+.gallery-app .lab :focus-visible { outline-color: var(--demo-control); }
+.gallery-dark-workbench .lab button.primary { color: var(--demo-base); }
+.gallery-app .scope, .gallery-app .serial { background: var(--demo-base); color: var(--demo-accent); }
+.gallery-app .scope .signal { stroke: var(--demo-accent); }
+.gallery-app .scope text { fill: var(--shell-text); }
+.gallery-app .scope .guide { stroke: var(--shell-edge); }
+
+@media (max-width: 930px) {
+  .gallery-picker ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 570px) {
+  .gallery-picker ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-picker a { padding-inline: .42rem; }
+}
+@media (forced-colors: active) {
+  .gallery-picker a[aria-current] { border: 2px solid Highlight; }
+}
+
+.rtl-record{margin-top:1rem;padding:.7rem .9rem;background:var(--shell-panel);border:1px solid var(--shell-edge);border-radius:.48rem}
+.rtl-record h2{font-size:1rem}.rtl-record p{color:var(--shell-dim);font-size:.87rem}
+.rtl-record th,.rtl-record td{border-color:var(--shell-edge)}.rtl-record th{color:var(--shell-dim)}
+.rtl-record summary{cursor:pointer;font-weight:700}.page-footer a{color:var(--shell-mint)}
+.preview-hero{margin-bottom:1rem}
+</style></head>
+<body><div id="app"></div><script>
+const memoryByte = address => (address*29+37)&255;
+const cacheAddress = a => ({tag:a>>4,index:(a>>2)&3,offset:a&3,base:a&252});
+function cacheRead(s,address){
+  const {tag,index,offset,base}=cacheAddress(address);
+  const old=s.lines[index];const hit=old?.tag===tag;
+  const replaced=!hit && old!==null;
+  if(!hit)s.lines[index]={tag,bytes:seq(4).map(i=>memoryByte(base+i))};
+  s.hits+=hit?1:0;s.misses+=hit?0:1;
+  const entry={address,index,value:s.lines[index].bytes[offset],result:hit?'Hit':replaced?'Conflict miss':'Cold miss',cycles:hit?1:5};
+  s.log.push(entry);s.address=address;return entry;
+}
+const cache={
+  id:'direct-mapped-read-cache',title:'Direct-Mapped Read Cache',topic:'Memory hierarchy',theme:'theme-blue',
+  summary:'Probe an 8-bit byte address and see which cache line answers the read.',
+  create:()=>({address:0,lines:[null,null,null,null],hits:0,misses:0,log:[]}),
+  change(s,k,v){s.address=int(v,0,255);s.message='Address selected. Read to check the cache.';},
+  act(s,a){
+    if(a.startsWith('addr')){s.address=Number(a.slice(4));s.message='Selected address '+hex(s.address)+'.';return;}
+    let addrs=[s.address];
+    if(a.startsWith('preset')){Object.assign(s,cache.create());addrs=[[0],[0,1],[0,16,0]][Number(a.slice(6))];}
+    const outcome=addrs.map(addr=>cacheRead(s,addr)).at(-1);
+    s.message=`${outcome.result}: returned ${hex(outcome.value)} from ${hex(outcome.address)}.`;
+  },
+  view(s){const a=cacheAddress(s.address);
+    return presets('First read is a miss','Neighbor byte hits','Two blocks conflict')+section('Address map',`<div class="address-grid">${seq(32).map(i=>picked('addr'+i,hex(i).slice(2),i===s.address)).join('')}</div><p class="hint">The map shows addresses 0x00–0x1F. Use the address field for all 256 bytes.</p>`+group(field('cache-address','Byte address',s.address,0,255),btn('read','Read address','primary')))+`<div class="metrics">${stat('Tag · 4 bits',bits(a.tag,4))}${stat('Index · 2 bits',bits(a.index,2))}${stat('Offset · 2 bits',bits(a.offset,2))}</div><div class="grid2" style="margin-top:10px">${section('Four cache lines',s.lines.map((line,i)=>`<div class="cache-line ${i===a.index?'active':''}"><b>Line ${i}</b><span>${line?'Tag '+hex(line.tag,1)+' · '+line.bytes.map(v=>hex(v).slice(2)).join(' '):'Invalid'}</span></div>`).join(''))}${section('Read history',`<p class="hint">${s.hits} hits · ${s.misses} misses</p>`+table(['Addr','Result','Byte','Cycles'],s.log.slice(-7).map(l=>[hex(l.address),l.result,hex(l.value),l.cycles])))}</div>`;
+  },
+};
+
+const ops={0:'LDI',1:'ADD',2:'SUB',3:'JMP',4:'JZ',15:'HLT'};
+const pipePrograms=[
+  {name:'Forwarded arithmetic',bytes:[0x03,0x14,0x22,0xF0]},
+  {name:'Taken branch',bytes:[0x01,0x21,0x44,0x0F,0x17,0xF0]},
+  {name:'Countdown loop',bytes:[0x02,0x21,0x44,0x31,0xF0]},
+];
+const opName = word => word ? (ops[word.op]||'INVALID')+([0,1,2,3,4].includes(word.op)?' '+word.arg:'') : '—';
+function pipeFetch(s){const pc=s.nextPc;const byte=pipePrograms[s.program].bytes[pc]??0xF0;s.nextPc=(pc+1)&15;return {pc,op:byte>>4,arg:byte&15};}
+function pipeTick(s){
+  if(s.halted){s.message='CPU halted. Load a program or reset to run again.';return;}
+  s.cycle++;
+  const oldW=s.w;
+  const oldX=s.x;
+  const oldF=s.f;
+  const notes=[];
+  if(oldW){
+    if(oldW.writes)s.acc=oldW.value;
+    s.retired.push({cycle:s.cycle,pc:oldW.pc,op:opName(oldW),acc:s.acc});
+    if(oldW.halt){s.halted=true;s.w=null;s.message='HLT retired at address '+hex(oldW.pc,1)+'.';return;}
+  }
+  s.w=null;
+  if(oldX){
+    const usesAcc=[1,2,4].includes(oldX.op);
+    const forward=usesAcc&&oldW?.writes;
+    const acc=forward?oldW.value:s.acc;
+    if(forward)notes.push(`Forwarded ${acc} from ${hex(oldW.pc,1)} to ${hex(oldX.pc,1)}`);
+    const writes=oldX.op<=2;
+    const value=oldX.op===0?oldX.arg:oldX.op===1?(acc+oldX.arg)&15:(acc-oldX.arg)&15;
+    const branch=oldX.op===3 || (oldX.op===4 && acc===0);
+    const halt=oldX.op===15 || !Object.hasOwn(ops,oldX.op);
+    s.w={...oldX,writes,value,halt};
+    if(branch||halt){
+      if(branch){s.nextPc=oldX.arg;notes.push('Branch target '+hex(oldX.arg,1));}
+      if(halt)s.stopFetch=true;
+      if(oldF)notes.push('Flushed '+opName(oldF)+' at '+hex(oldF.pc,1));
+      s.f=null;s.x=null;
+      s.events.push(...notes.map(message=>`Cycle ${s.cycle}: ${message}`));
+      s.message=notes.join(' · ')||'HLT entered writeback.';
+      return;
+    }
+    if(oldX.op===4)notes.push('JZ fell through with accumulator '+acc);
+  }
+  s.x=oldF;s.f=s.stopFetch?null:pipeFetch(s);
+  s.events.push(...notes.map(message=>`Cycle ${s.cycle}: ${message}`));
+  s.message=notes.join(' · ')||`Clock ${s.cycle}.`;
+}
+const pipeline={
+  id:'three-stage-4-bit-cpu',title:'Three-Stage 4-Bit CPU',topic:'Processor pipeline',theme:'theme-violet',
+  summary:'Clock instructions through fetch, decode/execute and writeback. Watch forwarding and branch flushes as they happen.',
+  create:()=>({cycle:0,acc:0,nextPc:0,f:null,x:null,w:null,program:0,stopFetch:false,halted:false,events:[],retired:[]}),
+  change(){},
+  act(s,a){
+    if(a.startsWith('preset')){Object.assign(s,pipeline.create(),{program:Number(a.slice(6))});s.message='Program loaded. Step the clock or run to halt.';return;}
+    if(a==='clock')pipeTick(s);
+    if(a==='run')for(let i=0;i<80&&!s.halted;i++)pipeTick(s);
+  },
+  view(s){const stage=(name,word)=>`<div class="stage"><span>${name}</span><b>${word?hex(word.pc,1)+' · '+opName(word):'—'}</b></div>`;
+    const program=pipePrograms[s.program];
+    return presets(...pipePrograms.map(p=>p.name))+group(btn('clock','Clock cycle','primary'),btn('run','Run to halt'))+`<div class="stages">${stage('Fetch',s.f)}${stage('Decode / execute',s.x)}${stage('Writeback',s.w)}</div><div class="metrics">${stat('Cycle',s.cycle)}${stat('Accumulator',s.acc,bits(s.acc,4))}${stat('Retired',s.retired.length,s.halted?'Halted':'In progress')}</div><div class="grid2" style="margin-top:10px">${section('Program ROM',table(['Addr','Opcode','Instruction'],program.bytes.map((byte,i)=>[hex(i,1),hex(byte),`${[s.f?.pc,s.x?.pc,s.w?.pc].includes(i)?'<b>':''}${opName({op:byte>>4,arg:byte&15})}${[s.f?.pc,s.x?.pc,s.w?.pc].includes(i)?'</b>':''}`]),'program'))}${section('Hazards and redirects',`<ol class="log">${rows(s.events.slice(-7),e=>`<li>${e}</li>`,'Events appear as instructions execute.')}</ol>`)}</div><div style="margin-top:10px">${section('Retirement trace',table(['Cycle','Addr','Instruction','A'],s.retired.slice(-7).map(r=>[r.cycle,hex(r.pc,1),r.op,r.acc])))}</div>`;
+  },
+};
+
+const fifoCapacity=8;
+function hubTick(s){
+  s.tick++;s.until--;
+  const event=note=>s.events.push(`Tick ${s.tick}: ${note}`);
+  if(s.uart){
+    if(++s.uart.ticks===50){const sample=s.uart.sample;sample.sent=s.tick;s.output.push(sample);s.uart=null;event('UART sent '+hex(sample.byte));}
+  }
+  if(!s.uart&&s.queue.length){const sample=s.queue.shift();sample.tx=s.tick;s.uart={sample,ticks:0};}
+  if(s.spi){
+    s.spi.edge++;
+    if(s.spi.edge%2===1){const bit=(s.spi.sample.byte>>(7-(s.spi.edge>>1)))&1;s.spi.shift=(s.spi.shift<<1)|bit;}
+    if(s.spi.edge===16){
+      const sample=s.spi.sample;sample.byte=s.spi.shift;sample.spiEnd=s.tick;
+      if(s.queue.length<fifoCapacity){sample.queued=s.tick;s.queue.push(sample);event('FIFO accepted '+hex(sample.byte));}
+      else {s.dropped++;s.overflow=true;sample.dropped=s.tick;event('FIFO full, dropped '+hex(sample.byte));}
+      s.spi=null;
+    }
+  }
+  if(s.until===0){
+    s.until=s.period;
+    const sample={id:s.samples.length+1,byte:(0x3C+s.samples.length*13)&255,start:s.tick};
+    s.samples.push(sample);s.spi={sample,edge:0,shift:0};event('SPI began sample '+sample.id);
+  }
+}
+const hub={
+  id:'spi-sensor-telemetry-hub',title:'SPI Sensor Telemetry Hub',topic:'Digital system integration',theme:'theme-night',
+  summary:'Configure the sample timer and follow one simulated sensor byte through SPI, the FIFO and a serialized UART frame.',
+  create:()=>({tick:0,period:56,draft:56,until:56,spi:null,uart:null,queue:[],output:[],samples:[],events:[],overflow:false,dropped:0,inspect:null}),
+  change(s,key,value){s.draft=int(value,18,80);s.message='Use Apply register write to load the new period.';},
+  act(s,a){
+    if(a==='apply'){s.period=s.draft;s.until=s.period;s.message='APB register write completed. New period: '+s.period+' ticks.';return;}
+    if(a==='clear'){s.overflow=false;s.message='Sticky overflow flag cleared.';return;}
+    if(a.startsWith('sample')){s.inspect=Number(a.slice(6));s.message='Following sample '+s.inspect+'.';return;}
+    let ticks=a==='run'?64:1;
+    if(a.startsWith('preset')){Object.assign(s,hub.create());const p=Number(a.slice(6));s.period=s.draft=s.until=[56,32,18][p];ticks=[135,142,360][p];if(p===0)s.inspect=1;}
+    for(let i=0;i<ticks;i++)hubTick(s);
+    s.message=`Tick ${s.tick} · ${s.output.length} bytes transmitted · ${s.dropped} samples dropped.`;
+  },
+  view(s){
+    const sample=s.samples.find(x=>x.id===s.inspect)||s.samples.at(-1);
+    const frame=s.uart?[0,...seq(8).map(i=>(s.uart.sample.byte>>i)&1),1]:null;
+    const nextStyle=s.uart?`${frame[Math.floor(s.uart.ticks/5)]} · bit ${Math.floor(s.uart.ticks/5)+1}/10`:'1 · idle';
+    const station=(label,value)=>`<div class="station"><b>${label}</b><span>${value}</span></div>`;
+    return presets('One sample end to end','Build a queue','Overflow under load')+section('Timer control register',group(field('hub-period','Sample period (ticks)',s.draft,18,80),btn('apply','Apply register write','primary'),btn('clock','Step tick'),btn('run','Run 64 ticks'),btn('clear','Clear overflow'))+`<p class="hint">Active period ${s.period} · next trigger in ${s.until} ticks · UART frame time 50 ticks</p>`)+`<div class="dataflow">${station('SPI sensor',s.spi?`Edge ${s.spi.edge}/16 · RX ${hex(s.spi.shift)}`:'Idle')}${station('FIFO',s.queue.length+' / '+fifoCapacity+' bytes')}${station('UART TX',nextStyle)}</div><div class="metrics">${stat('Simulated tick',s.tick)}${stat('Transmitted',s.output.length+' bytes')}${stat('Overflow',s.overflow?status('Set','bad'):status('Clear','good'),s.dropped+' total dropped')}</div><div class="grid2" style="margin-top:10px">${section('UART output',`<pre class="serial">${s.output.length?s.output.slice(-10).map(p=>`[${p.sent}] Sample ${p.id} = ${hex(p.byte)}`).join('\n'):'No complete frames yet.'}</pre>`)}${section('Sample route',sample?`<p>Sample ${sample.id} · <strong class="mono">${hex(sample.byte)}</strong></p><p class="hint">SPI start ${sample.start} · SPI finish ${sample.spiEnd??'—'} · FIFO ${sample.dropped?'dropped':sample.queued??'—'} · UART start ${sample.tx??'—'} · UART finish ${sample.sent??'—'}</p><div class="controls" style="margin-top:8px">${s.samples.slice(-5).map(p=>picked('sample'+p.id,'#'+p.id,p.id===sample.id)).join('')}</div>`:'<p class="hint">Advance the clock until the timer triggers.</p>')}</div><ol class="log">${rows(s.events.slice(-5),e=>`<li>${e}</li>`,'No dataflow events yet.')}</ol>`;
+  },
+};
+const labs = [hub];
+const RTL_TRACE = null;
+function renderRecordedTrace() {
+  if (!RTL_TRACE) return '<section class="rtl-record"><h2>RTL testbench samples</h2><p>Run the verification workflow or build locally to include recorded samples.</p></section>';
+  const labels = ['Time (VCD ticks)', ...RTL_TRACE.signals];
+  return `<section class="rtl-record"><details><summary>Inspect recorded RTL samples</summary><p>Showing ${RTL_TRACE.rows.length} of ${RTL_TRACE.total} value changes. Signal values are binary.</p>${table(labels, RTL_TRACE.rows, 'mono')}</details></section>`;
+}
+const galleryName = labs[0].title;
+const look = (title, specs, palette, colors) => ({title, specs, palette, colors});
+const catalogue = {
+  'fixed-point-mac': look(['Fixed-Point', 'MAC'], ['4 operand pairs', '8-bit output'], 'Jade',
+    {accent:'#80efba', base:'#0b1b16', glow:'#194a36', surface:'#f1fbf4', soft:'#def2e5', edge:'#94bdab', ink:'#173429', text:'#40594c', control:'#145a43'}),
+  'secded-memory': look(['SECDED', 'Memory'], ['16 addresses', '13-bit codeword'], 'Copper',
+    {accent:'#ffb58a', base:'#23140f', glow:'#6a3824', surface:'#2c1e17', soft:'#402a1c', edge:'#825842', ink:'#fff1e6', text:'#eac8b3', control:'#ffb58a', dark:true}),
+  'capture-compare-timer': look(['Capture/Compare', 'Timer'], ['16-bit counter', '2 capture pulses'], 'Orchid',
+    {accent:'#d3acff', base:'#1c1029', glow:'#513373', surface:'#faf1ff', soft:'#ead9fa', edge:'#bc9ad6', ink:'#382747', text:'#634c72', control:'#68378d'}),
+  'apb-peripheral-registers': look(['APB', 'Peripheral Registers'], ['3 registers', '0–3 wait cycles'], 'Gold',
+    {accent:'#ffda79', base:'#211a09', glow:'#5a4515', surface:'#fff8e5', soft:'#f7e7b6', edge:'#c8ab62', ink:'#382b0f', text:'#5f4e2b', control:'#6c4c0c'}),
+  'i2c-register-controller': look(['I²C', 'Register Controller'], ['7-bit address', '1-byte access'], 'Cobalt',
+    {accent:'#9bb6ff', base:'#10172e', glow:'#283f81', surface:'#eef2ff', soft:'#dce5fd', edge:'#9db0e2', ink:'#1c2d56', text:'#45577d', control:'#254a9c'}),
+  'dual-clock-fifo': look(['Dual-Clock', 'FIFO'], ['2 clocks', '8-byte queue'], 'Lime',
+    {accent:'#caf078', base:'#18220b', glow:'#465c19', surface:'#f7fbe8', soft:'#e9f3c8', edge:'#abc071', ink:'#293614', text:'#4c5a2c', control:'#41630e'}),
+  'tile-video-controller': look(['Tile Video', 'Controller'], ['640 × 480 pixels', '8 × 6 tiles'], 'Fuchsia',
+    {accent:'#ffa7df', base:'#240b1d', glow:'#712b5c', surface:'#fff0f8', soft:'#f6dced', edge:'#d69bc3', ink:'#4c2040', text:'#744766', control:'#8c2d6b'}),
+  'direct-mapped-read-cache': look(['Direct-Mapped', 'Read Cache'], ['4 cache lines', '4 bytes per line'], 'Glacier',
+    {accent:'#83e6f0', base:'#0a1d24', glow:'#205365', surface:'#ebf9fd', soft:'#d4eff6', edge:'#92c0cf', ink:'#193946', text:'#3d5964', control:'#126173'}),
+  'three-stage-4-bit-cpu': look(['Three-Stage', '4-Bit CPU'], ['3 pipeline stages', '4-bit accumulator'], 'Graphite',
+    {accent:'#e3e8ed', base:'#181b20', glow:'#414752', surface:'#f1f3f5', soft:'#dfe3e8', edge:'#a4aeb9', ink:'#242b34', text:'#495461', control:'#3d485a'}),
+  'spi-sensor-telemetry-hub': look(['SPI Sensor', 'Telemetry Hub'], ['SPI input / UART output', '8-byte FIFO'], 'Ruby',
+    {accent:'#ff9eaa', base:'#280e15', glow:'#722839', surface:'#351a23', soft:'#4d2532', edge:'#93596a', ink:'#fff1f3', text:'#f0c1c8', control:'#ff9eaa', dark:true}),
+};
+
+function themeProperties(colors) {
+  return Object.entries(colors).filter(([key]) => key !== 'dark').map(([key, value]) => `--demo-${key}:${value}`).join(';');
+}
+
+function renderPage(lab, workbench) {
+  const {title:[start, accent], specs, colors} = catalogue[lab.id];
+  return {
+    title: `${lab.title}`,
+    html: `<div class="gallery-app${colors.dark ? ' gallery-dark-workbench' : ''}" style="${themeProperties(colors)}">
+      <header class="preview-topbar"><div class="preview-shell preview-identity">
+        <div class="preview-brand"><span class="preview-monogram" aria-hidden="true">T</span><span>${galleryName}</span></div>
+        <span class="preview-state">Ngô Quốc Thịnh</span>
+      </div></header>
+      <main class="preview-shell">
+        <header class="preview-hero">
+          <div><p class="preview-kicker">Digital IC Design <span>/</span> ${lab.topic}</p>
+            <h1 id="lab-title" tabindex="-1">${start} <em>${accent}</em></h1>
+            <p class="preview-lede">${lab.summary}</p></div>
+          <ul class="preview-specs" aria-label="Circuit specifications">${specs.map(spec => `<li>${spec}</li>`).join('')}</ul>
+        </header>
+        
+        ${workbench}${renderRecordedTrace()}
+        <footer class="page-footer">Live controls use a browser model. The recorded samples come from RTL simulation. <a href="https://github.com/Thinh-2149/${lab.id}">Source on GitHub</a></footer>
+      </main>
+    </div>`,
+  };
+}
+
+const node = document.querySelector('#app');
+const hex = (n, digits = 2) => '0x' + Number(n).toString(16).toUpperCase().padStart(digits, '0');
+const bits = (n, width) => Number(n).toString(2).padStart(width, '0');
+const int = (value, min, max) => Math.max(min, Math.min(max, Math.trunc(Number(value) || 0)));
+const seq = n => Array.from({length:n}, (_, i) => i);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const btn = (action, label, kind = '') => `<button type="button" class="${kind}" data-act="${action}">${label}</button>`;
+const picked = (action, label, selected) => `<button type="button" data-act="${action}" aria-pressed="${selected}">${label}</button>`;
+const field = (id, label, value, min, max, step = 1, type = 'number') => `<label for="${id}">${label}<input id="${id}" data-change="${id}" type="${type}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
+const select = (id, label, val, options) => `<label for="${id}">${label}<select id="${id}" data-change="${id}">${options.map(([v,l])=>`<option value="${v}" ${v==val?'selected':''}>${l}</option>`).join('')}</select></label>`;
+const group = (...items) => `<div class="controls">${items.join('')}</div>`;
+const stat = (label,value,note = '') => `<div class="stat"><span>${label}</span><strong>${value}</strong>${note ? `<small>${note}</small>` : ''}</div>`;
+const status = (label, kind='') => `<span class="status ${kind}">${label}</span>`;
+const section = (label, content, cls = '') => `<section class="panel ${cls}"><h2>${label}</h2>${content}</section>`;
+const table = (headers, rows, cls='') => `<div class="table-wrap"><table class="${cls}"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const presets = (...labels) => `<div class="presets" aria-label="Scenarios"><span>Try a scenario</span>${labels.map((label,i)=>btn('preset'+i,label)).join('')}</div>`;
+const rows = (items, render, fallback = 'Run a scenario to populate this view.') => items.length ? items.map(render).join('') : `<p class="muted">${fallback}</p>`;
+
+// The labs run deterministic browser models for concept review.
+const states = labs.map(lab => lab.create());
+let selected = Math.max(0, labs.findIndex(lab => lab.id === location.hash.slice(1)));
+let refresh = null;
+let pressedControl = false;
+function renderWorkbench(lab, s) {
+  const message = esc(s.message || 'Choose a scenario or use the controls to explore.');
+  return `<article class="lab ${lab.id} ${lab.theme}" aria-labelledby="lab-title">${lab.view(s)}<footer class="lab-footer"><span role="status" aria-live="polite">${message}</span>${btn('reset','Reset lab','quiet')}</footer></article>`;
+}
+function render(focus = '') {
+  clearTimeout(refresh);
+  refresh = null;
+  const lab = labs[selected];
+  const s = states[selected];
+  const page = renderPage(lab, renderWorkbench(lab, s));
+  document.title = page.title;
+  node.innerHTML = page.html;
+  if (focus) node.querySelector(focus)?.focus({preventScroll:true});
+  if (lab.paint) lab.paint(s);
+}
+function chooseFromHash() {
+  const index = labs.findIndex(lab => lab.id === location.hash.slice(1));
+  if (index !== -1 && index !== selected) {
+    selected = index;
+    render();
+    const heading = document.querySelector('#lab-title');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'nearest'});
+  }
+}
+node.addEventListener('click', e => {
+  const control = e.target.closest('[data-act]');
+  if (!control || control.disabled) return;
+  const name = control.dataset.act;
+  const lab = labs[selected];
+  if (name === 'reset') states[selected] = lab.create();
+  else lab.act(states[selected],name);
+  render(`[data-act="${name}"]`);
+});
+node.addEventListener('change', e => {
+  const name = e.target.dataset.change;
+  if (!name) return;
+  labs[selected].change(states[selected],name,e.target.value);
+  const renderField = () => render(document.activeElement?.dataset.change ? `[data-change="${document.activeElement.dataset.change}"]` : '');
+  clearTimeout(refresh);
+  refresh = setTimeout(function update() {
+    if (pressedControl) refresh = setTimeout(update,80);
+    else renderField();
+  },80);
+});
+node.addEventListener('pointerdown', e => { pressedControl = !!e.target.closest('button,a,canvas'); });
+for (const type of ['pointerup','pointercancel']) window.addEventListener(type, () => { pressedControl = false; });
+window.addEventListener('blur', () => { pressedControl = false; });
+window.addEventListener('hashchange',chooseFromHash);
+render();
+
+</script></body></html>

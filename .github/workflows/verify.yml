@@ -1,0 +1,52 @@
+name: Verify RTL and publish demo
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - name: Install Icarus Verilog and Yosys
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys
+      - name: Run self-checking RTL simulation
+        run: |
+          iverilog -g2012 -s test -o simulation rtl.sv spi_master.sv sync_fifo.sv uart_8n1.sv test.sv
+          vvp simulation
+      - name: Synthesize and check the netlist
+        shell: bash
+        run: yosys -p 'read_verilog -sv rtl.sv spi_master.sv sync_fifo.sv uart_8n1.sv; synth -top circuit; check -assert; stat' | tee synthesis.txt
+      - name: Extract real RTL samples and build demo
+        run: node build.cjs
+      - uses: actions/upload-artifact@v6.0.0
+        with:
+          name: verification
+          path: |
+            trace.vcd
+            trace.json
+            synthesis.txt
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v5.0.0
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5.0.1
