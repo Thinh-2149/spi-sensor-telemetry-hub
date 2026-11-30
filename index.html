@@ -305,6 +305,14 @@ body {
 .rtl-record th,.rtl-record td{border-color:var(--shell-edge)}.rtl-record th{color:var(--shell-dim)}
 .rtl-record summary{cursor:pointer;font-weight:700}.page-footer a{color:var(--shell-mint)}
 .preview-hero{margin-bottom:1rem}
+
+/* Project name and repository link */
+.project-header .project-identity{display:flex;align-items:center;gap:.65rem;min-width:0;color:inherit;font-weight:700;line-height:1.22}
+.project-header .project-name{min-width:0;overflow-wrap:anywhere;white-space:normal;color:inherit}
+.project-header .project-monogram{display:grid;place-items:center;flex:0 0 2rem;height:2rem;border:1px solid #40735f;border-radius:.45rem;background:#16302a;color:#88f2c9;font:700 1rem Consolas,monospace}
+.project-header .project-source{flex:0 0 auto;color:inherit;font:700 .875rem/1.2 "Segoe UI",system-ui,sans-serif;white-space:nowrap;text-decoration:none;text-underline-offset:.2em}
+.project-header .project-source:hover,.project-header .project-source:focus-visible{text-decoration:underline}
+.project-header .project-source:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style></head>
 <body><div id="app"></div><script>
 const memoryByte = address => (address*29+37)&255;
@@ -484,9 +492,9 @@ function renderPage(lab, workbench) {
   return {
     title: `${lab.title}`,
     html: `<div class="gallery-app${colors.dark ? ' gallery-dark-workbench' : ''}" style="${themeProperties(colors)}">
-      <header class="preview-topbar"><div class="preview-shell preview-identity">
-        <div class="preview-brand"><span class="preview-monogram" aria-hidden="true">T</span><span>${galleryName}</span></div>
-        <span class="preview-state">Ngô Quốc Thịnh</span>
+      <header class="preview-topbar project-header"><div class="preview-shell preview-identity">
+        <div class="preview-brand project-identity"><span class="preview-monogram" aria-hidden="true">T</span><span class="project-name">${galleryName}</span></div>
+        <a class="project-source" href="https://github.com/Thinh-2149/spi-sensor-telemetry-hub">Source <span aria-hidden="true">↗</span></a>
       </div></header>
       <main class="preview-shell">
         <header class="preview-hero">
@@ -497,7 +505,7 @@ function renderPage(lab, workbench) {
         </header>
         
         ${workbench}${renderRecordedTrace()}
-        <footer class="page-footer">Live controls use a browser model. The recorded samples come from RTL simulation. <a href="https://github.com/Thinh-2149/${lab.id}">Source on GitHub</a></footer>
+        <footer class="page-footer">Live controls use a browser model. The recorded samples come from RTL simulation. <a href="https://github.com/Thinh-2149/${lab.id}">Source <span aria-hidden="true">↗</span></a></footer>
       </main>
     </div>`,
   };
