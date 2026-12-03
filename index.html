@@ -373,6 +373,21 @@ body {
 .lab-directory a[aria-current="page"] { font-weight: 700; }
 .lab-series :focus-visible, .lab-directory :focus-visible { outline: 3px solid #167957; outline-offset: 2px; }
 </style>
+<style>
+.companion-demo {
+  box-sizing: border-box;
+  width: min(100%, 76rem);
+  margin: 0 auto;
+  padding: .3rem clamp(.75rem, 3vw, 2.5rem) .7rem;
+  color: inherit;
+  font: 400 .875rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.companion-demo a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .16em; }
+.companion-demo a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.companion-demo p { display: inline; margin: 0; padding: 0; font: inherit; color: inherit; }
+@media (max-width: 48rem) { .companion-demo p { display: block; margin-top: .15rem; } }
+</style>
 </head>
 <body><div id="app"></div><script>
 const memoryByte = address => (address*29+37)&255;
@@ -562,6 +577,10 @@ function renderPage(lab, workbench) {
   <output aria-label="Position in this group">10 / 10</output>
   <a href="https://thinh-2149.github.io/fixed-point-mac/" aria-label="Next demo: Fixed-Point MAC">→</a>
 </nav>
+<aside class="companion-demo" aria-label="Related demo">
+  <a href="https://thinh-2149.github.io/dual-clock-fifo/">Related demo · Dual-Clock FIFO</a>
+  <p>Trace how buffering separates data production from consumption in a FIFO and a sensor hub.</p>
+</aside>
       <main class="preview-shell">
         <header class="preview-hero">
           <div><p class="preview-kicker">Digital IC Design <span>/</span> ${lab.topic}</p>
