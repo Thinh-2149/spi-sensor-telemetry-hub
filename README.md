@@ -45,3 +45,7 @@ node build.cjs
 ```
 
 Open `dist/index.html` to see the demo with recorded RTL samples. The checked-in `index.html` also opens offline.
+
+## Day 10 · FIFO full regression
+
+[View the verified trace](https://thinh-2149.github.io/spi-sensor-telemetry-hub/experiments/day-10/)
